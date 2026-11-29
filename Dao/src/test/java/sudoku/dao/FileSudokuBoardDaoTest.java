@@ -77,30 +77,37 @@ public class FileSudokuBoardDaoTest {
     }
         @Test
     void testRead_MissingFile_ThrowsSudokuReadException() {
-        FileSudokuBoardDao dao = new FileSudokuBoardDao(TEST_DIRECTORY);
-
-        assertThrows(SudokuReadException.class, () -> dao.read("does-not-exist"));
+        try (FileSudokuBoardDao dao = new FileSudokuBoardDao(TEST_DIRECTORY)) {
+            assertThrows(SudokuReadException.class, () -> dao.read("does-not-exist"));
+        }catch(Exception e){
+            Assertions.fail();
+        }
     }
 
     @Test
     void testWrite_MissingDirectory_ThrowsSudokuWriteException() {
         Path missingDirectory = Path.of(TEST_DIRECTORY).resolve("no-such-directory");
-        FileSudokuBoardDao dao = new FileSudokuBoardDao(missingDirectory.toString());
+        
         SudokuBoard board = new SudokuBoard(new BacktrackingSudokuSolver());
-
-        assertThrows(SudokuWriteException.class, () -> dao.write("board", board));
+        try (FileSudokuBoardDao dao = new FileSudokuBoardDao(missingDirectory.toString())) {
+            assertThrows(SudokuWriteException.class, () -> dao.write("board", board));
+        }catch(Exception e){
+           Assertions.fail();
+        }
     }
 
     @Test
     void testNames_ListsSavedBoards() {
-        FileSudokuBoardDao dao = new FileSudokuBoardDao(TEST_DIRECTORY);
-        dao.write("first", new SudokuBoard(new BacktrackingSudokuSolver()));
-        dao.write("second", new SudokuBoard(new BacktrackingSudokuSolver()));
+        try (FileSudokuBoardDao dao = new FileSudokuBoardDao(TEST_DIRECTORY)) {
+            dao.write("first", new SudokuBoard(new BacktrackingSudokuSolver()));
+            dao.write("second", new SudokuBoard(new BacktrackingSudokuSolver()));
 
-        List<String> names = dao.names();
-
-        assertTrue(names.contains("first"));
-        assertTrue(names.contains("second"));
+            List<String> names = dao.names();
+            assertTrue(names.contains("first"));
+            assertTrue(names.contains("second"));
+        }catch(Exception e){
+            Assertions.fail();
+        }
     }
 
 }
